@@ -1,8 +1,12 @@
 import cv2
 import mediapipe as mp
-import pyautogui
+from pynput.mouse import Controller,Button
+mouse=Controller()
 import math
-screen_w, screen_h = pyautogui.size()
+from screeninfo import get_monitors
+monitor=get_monitors()[0]
+screen_w=monitor.width
+screen_h=monitor.height
 smooth_x = screen_w // 2
 smooth_y = screen_h // 2
 cam=cv2.VideoCapture(1)
@@ -16,7 +20,7 @@ right = 0.76
 
 top = 0.18
 bottom = 0.70
-
+click_ready=True
 
 mp_draw = mp.solutions.drawing_utils
 while True:
@@ -40,13 +44,15 @@ while True:
                 smooth_x = smooth_x + (mouse_x - smooth_x) * 0.15
                 smooth_y = smooth_y + (mouse_y - smooth_y) * 0.15
 
-                pyautogui.moveTo(int(smooth_x), int(smooth_y))
+                mouse.position=(int(smooth_x), int(smooth_y))
                 distance = math.hypot(
                 thumb.x - index.x,
                 thumb.y - index.y
                                 )
-                if distance < 0.03:
-                    pyautogui.click()
+                if distance < 0.03 and click_ready:
+                    mouse.click(Button.left)
+                if distance>0.05:
+                    click_ready=True
         cv2.imshow("i dont like onine on cooked daal",frame)
 
         c=cv2.waitKey(1)
